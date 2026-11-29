@@ -9,6 +9,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -21,6 +22,12 @@ import java.util.Map;
  * Controlador del menú principal que habilita módulos exclusivamente según el rol.
  */
 public class MenuPrincipalController {
+
+    @FXML
+    private BorderPane rootPane;
+
+    @FXML
+    private Button btnModoOscuro;
 
     @FXML
     private Label lblUsuario;
@@ -55,12 +62,31 @@ public class MenuPrincipalController {
     private final AccesoService accesoService = new AccesoService();
     private final Map<Modulo, Button> botonesPorModulo = new EnumMap<>(Modulo.class);
     private Usuario usuarioActual;
+    private static boolean modoOscuroActivo;
 
     public void inicializarSesion(Usuario usuario) {
         this.usuarioActual = usuario;
         lblUsuario.setText(usuario.getNombre() + " (" + usuario.getUsuario() + ")");
         lblRol.setText(usuario.getRol().name());
         aplicarPermisosPorRol(usuario.getRol());
+        aplicarTema();
+    }
+
+    @FXML
+    private void onAlternarModoOscuro() {
+        modoOscuroActivo = !modoOscuroActivo;
+        aplicarTema();
+    }
+
+    private void aplicarTema() {
+        if (rootPane == null) return;
+        rootPane.getStyleClass().remove("dark-theme");
+        if (modoOscuroActivo) {
+            rootPane.getStyleClass().add("dark-theme");
+        }
+        if (btnModoOscuro != null) {
+            btnModoOscuro.setText(modoOscuroActivo ? "Modo claro" : "Modo oscuro");
+        }
     }
 
     private void aplicarPermisosPorRol(Rol rol) {

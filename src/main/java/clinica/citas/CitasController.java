@@ -8,6 +8,7 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
@@ -20,7 +21,9 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -84,7 +87,9 @@ public class CitasController {
 
     private final CitaService citaService = new CitaService();
     private final PacienteService pacienteService = new PacienteService();
+    private final FeriadosService feriadosService = new FeriadosService();
     private final ObservableList<Cita> citas = FXCollections.observableArrayList();
+    private final DateTimeFormatter formatoFechaAviso = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private Usuario usuarioActual;
     private Consumer<Integer> onAbrirExpediente;
@@ -134,11 +139,13 @@ public class CitasController {
             cargarCatalogos();
         }
         cargarAgenda();
+        verificarFeriadoEnSegundoPlano();
     }
 
     @FXML
     private void onCambiarFecha() {
         cargarAgenda();
+        verificarFeriadoEnSegundoPlano();
     }
 
     @FXML
@@ -219,5 +226,33 @@ public class CitasController {
     private void mostrarError(String mensaje) {
         lblEstado.setStyle("-fx-text-fill: #b91c1c;");
         lblEstado.setText(mensaje);
+    }
+
+    private void verificarFeriadoEnSegundoPlano() {
+        LocalDate fechaConsultada = dpFecha.getValue() != null ? dpFecha.getValue() : LocalDate.now();
+        Task<Optional<String>> tarea = new Task<>() {
+            @Override
+            protected Optional<String> call() {
+                return feriadosService.buscarFeriado(fechaConsultada);
+            }
+        };
+        tarea.setOnSucceeded(e -> {
+            LocalDate fechaActual = dpFecha.getValue() != null ? dpFecha.getValue() : LocalDate.now();
+            if (!fechaConsultada.equals(fechaActual)) {
+                return;
+            }
+            Optional<String> feriado = tarea.getValue();
+            if (feriado.isPresent()) {
+                lblEstado.setStyle("-fx-text-fill: #d97706; -fx-font-weight: bold;");
+                lblEstado.setText("Aviso (API Feriados): El "
+                        + fechaConsultada.format(formatoFechaAviso)
+                        + " es feriado nacional en Nicaragua — \"" + feriado.get() + "\".");
+            } else if (lblEstado.getText() != null && lblEstado.getText().startsWith("Aviso (API Feriados):")) {
+                lblEstado.setText("");
+            }
+        });
+        Thread hilo = new Thread(tarea, "clinica-api-feriados");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 }
