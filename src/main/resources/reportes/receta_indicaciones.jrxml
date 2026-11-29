@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport name="receta_indicaciones" language="java" pageWidth="595" pageHeight="842"
+              columnWidth="515" leftMargin="40" rightMargin="40"
+              topMargin="35" bottomMargin="35" whenNoDataType="AllSectionsNoDetail">
+
+    <parameter name="citaId" class="java.lang.Integer"/>
+    <parameter name="logo" class="java.io.InputStream" forPrompting="false"/>
+
+    <query language="sql"><![CDATA[
+        SELECT ci.id AS cita_id,
+               ci.fecha AS fecha_cita,
+               ci.hora AS hora_cita,
+               (p.nombres || ' ' || p.apellidos) AS paciente_nombre,
+               COALESCE(NULLIF(TRIM(p.telefono), ''), 'No registrado') AS paciente_telefono,
+               u.nombre AS medico_nombre,
+               cs.nombre AS consultorio_nombre,
+               co.motivo,
+               co.diagnostico,
+               COALESCE(NULLIF(TRIM(co.indicaciones), ''), 'Sin indicaciones adicionales.') AS indicaciones
+        FROM citas ci
+        JOIN pacientes p ON p.id = ci.paciente_id
+        JOIN usuarios u ON u.id = ci.medico_id
+        JOIN consultorios cs ON cs.id = ci.consultorio_id
+        JOIN consultas co ON co.cita_id = ci.id
+        WHERE ci.id = $P{citaId}
+    ]]></query>
+
+    <field name="cita_id" class="java.lang.Integer"/>
+    <field name="fecha_cita" class="java.sql.Date"/>
+    <field name="hora_cita" class="java.sql.Time"/>
+    <field name="paciente_nombre" class="java.lang.String"/>
+    <field name="paciente_telefono" class="java.lang.String"/>
+    <field name="medico_nombre" class="java.lang.String"/>
+    <field name="consultorio_nombre" class="java.lang.String"/>
+    <field name="motivo" class="java.lang.String"/>
+    <field name="diagnostico" class="java.lang.String"/>
+    <field name="indicaciones" class="java.lang.String"/>
+
+    <title height="92">
+        <element kind="image" x="0" y="4" width="215" height="62" onErrorType="Blank">
+            <expression><![CDATA[$P{logo} != null ? $P{logo} : "../clinica/clinicare-logo-completo.png"]]></expression>
+        </element>
+        <element kind="staticText" x="235" y="10" width="280" height="22" forecolor="#0F766E"
+                 fontSize="15" bold="true" hTextAlign="Right" vTextAlign="Middle">
+            <text><![CDATA[RECETA MÉDICA / INDICACIONES]]></text>
+        </element>
+        <element kind="staticText" x="235" y="34" width="280" height="16" forecolor="#475569"
+                 fontSize="10" hTextAlign="Right" vTextAlign="Middle">
+            <text><![CDATA[Documento de atención clínica]]></text>
+        </element>
+        <element kind="staticText" x="235" y="50" width="280" height="16" forecolor="#64748B"
+                 fontSize="9" hTextAlign="Right" vTextAlign="Middle">
+            <text><![CDATA[CliniCare — Sistema de Gestión Clínica]]></text>
+        </element>
+        <element kind="rectangle" x="0" y="78" width="515" height="2" backcolor="#0F766E" forecolor="#0F766E"/>
+    </title>
+
+    <detail>
+        <band height="470">
+            <!-- Tarjeta de datos del paciente y la consulta -->
+            <element kind="rectangle" x="0" y="6" width="515" height="82" radius="6"
+                     backcolor="#F0FDFA" forecolor="#0F766E"/>
+            <element kind="staticText" x="12" y="14" width="75" height="18" forecolor="#134E4A"
+                     fontSize="10" bold="true" vTextAlign="Middle">
+                <text><![CDATA[Paciente:]]></text>
+            </element>
+            <element kind="textField" x="88" y="14" width="245" height="18" forecolor="#0F172A"
+                     fontSize="10" bold="true" vTextAlign="Middle">
+                <expression><![CDATA[$F{paciente_nombre}]]></expression>
+            </element>
+            <element kind="staticText" x="340" y="14" width="60" height="18" forecolor="#134E4A"
+                     fontSize="10" bold="true" hTextAlign="Right" vTextAlign="Middle">
+                <text><![CDATA[Cita N.º:]]></text>
+            </element>
+            <element kind="textField" x="405" y="14" width="98" height="18" forecolor="#0F172A"
+                     fontSize="10" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA[$F{cita_id}]]></expression>
+            </element>
+
+            <element kind="staticText" x="12" y="36" width="75" height="18" forecolor="#134E4A"
+                     fontSize="10" bold="true" vTextAlign="Middle">
+                <text><![CDATA[Médico:]]></text>
+            </element>
+            <element kind="textField" x="88" y="36" width="245" height="18" forecolor="#0F172A"
+                     fontSize="10" vTextAlign="Middle">
+                <expression><![CDATA[$F{medico_nombre}]]></expression>
+            </element>
+            <element kind="staticText" x="340" y="36" width="60" height="18" forecolor="#134E4A"
+                     fontSize="10" bold="true" hTextAlign="Right" vTextAlign="Middle">
+                <text><![CDATA[Fecha:]]></text>
+            </element>
+            <element kind="textField" x="405" y="36" width="98" height="18" forecolor="#0F172A"
+                     fontSize="10" pattern="dd/MM/yyyy" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA[$F{fecha_cita}]]></expression>
+            </element>
+
+            <element kind="staticText" x="12" y="58" width="75" height="18" forecolor="#134E4A"
+                     fontSize="10" bold="true" vTextAlign="Middle">
+                <text><![CDATA[Consultorio:]]></text>
+            </element>
+            <element kind="textField" x="88" y="58" width="160" height="18" forecolor="#0F172A"
+                     fontSize="10" vTextAlign="Middle">
+                <expression><![CDATA[$F{consultorio_nombre}]]></expression>
+            </element>
+            <element kind="staticText" x="255" y="58" width="65" height="18" forecolor="#134E4A"
+                     fontSize="10" bold="true" hTextAlign="Right" vTextAlign="Middle">
+                <text><![CDATA[Teléfono:]]></text>
+            </element>
+            <element kind="textField" x="325" y="58" width="178" height="18" forecolor="#0F172A"
+                     fontSize="10" hTextAlign="Right" vTextAlign="Middle">
+                <expression><![CDATA[$F{paciente_telefono}]]></expression>
+            </element>
+
+            <!-- Sección Diagnóstico -->
+            <element kind="staticText" x="0" y="106" width="515" height="26" mode="Opaque"
+                     backcolor="#134E4A" forecolor="#FFFFFF" fontSize="10" bold="true" vTextAlign="Middle">
+                <text><![CDATA[DIAGNÓSTICO CLÍNICO]]></text>
+                <box leftPadding="10" rightPadding="10"/>
+            </element>
+            <element kind="textField" x="0" y="132" width="515" height="90" forecolor="#0F172A"
+                     fontSize="11" textAdjust="StretchHeight" vTextAlign="Top">
+                <expression><![CDATA[$F{diagnostico}]]></expression>
+                <box topPadding="10" leftPadding="10" bottomPadding="10" rightPadding="10">
+                    <pen lineWidth="0.75" lineColor="#CBD5E1"/>
+                </box>
+            </element>
+
+            <!-- Sección Rx / Indicaciones -->
+            <element kind="staticText" x="0" y="238" width="515" height="26" mode="Opaque"
+                     backcolor="#0F766E" forecolor="#FFFFFF" fontSize="10" bold="true" vTextAlign="Middle">
+                <text><![CDATA[Rx — INDICACIONES Y TRATAMIENTO PARA EL PACIENTE]]></text>
+                <box leftPadding="10" rightPadding="10"/>
+            </element>
+            <element kind="textField" x="0" y="264" width="515" height="190" forecolor="#0F172A"
+                     fontSize="11" textAdjust="StretchHeight" vTextAlign="Top">
+                <expression><![CDATA[$F{indicaciones}]]></expression>
+                <box topPadding="12" leftPadding="12" bottomPadding="12" rightPadding="12">
+                    <pen lineWidth="1.0" lineColor="#0F766E"/>
+                </box>
+            </element>
+        </band>
+    </detail>
+
+    <pageFooter height="76">
+        <element kind="line" x="300" y="24" width="215" height="1" forecolor="#475569"/>
+        <element kind="staticText" x="300" y="28" width="215" height="16" forecolor="#134E4A"
+                 fontSize="9" bold="true" hTextAlign="Center" vTextAlign="Middle">
+            <text><![CDATA[Firma y sello del médico]]></text>
+        </element>
+        <element kind="textField" x="0" y="54" width="250" height="16" forecolor="#64748B"
+                 fontSize="8" pattern="dd/MM/yyyy HH:mm" vTextAlign="Middle">
+            <expression><![CDATA[new java.util.Date()]]></expression>
+        </element>
+        <element kind="textField" x="365" y="54" width="150" height="16" forecolor="#64748B"
+                 fontSize="8" hTextAlign="Right" vTextAlign="Middle">
+            <expression><![CDATA["Página " + $V{PAGE_NUMBER}]]></expression>
+        </element>
+    </pageFooter>
+</jasperReport>

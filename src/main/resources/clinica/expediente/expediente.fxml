@@ -6,6 +6,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="8" prefWidth="1050" prefHeight="720"
@@ -20,7 +21,10 @@
     <TextArea fx:id="txtDiagnostico" promptText="Escriba el diagnóstico" prefRowCount="2" wrapText="true"/>
     <Label text="Indicaciones"/>
     <TextArea fx:id="txtIndicaciones" promptText="Escriba las indicaciones para el paciente" prefRowCount="2" wrapText="true"/>
-    <Button text="Guardar atención" onAction="#guardarAtencion"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button text="Guardar atención" onAction="#guardarAtencion"/>
+        <Button fx:id="btnImprimirReceta" text="Imprimir receta / indicaciones (PDF)" onAction="#imprimirReceta" styleClass="primary-button"/>
+    </HBox>
     <Label fx:id="lblEstado" text="" wrapText="true"/>
     <Label text="Historial de atenciones" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
     <TableView fx:id="tablaHistorial" VBox.vgrow="ALWAYS">
