@@ -1,6 +1,7 @@
 package clinica.cobros;
 
 import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Button;
@@ -10,7 +11,10 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
+import java.awt.Desktop;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.Locale;
@@ -18,6 +22,7 @@ import java.util.Locale;
 /** Recepción abre esta pantalla pasando el ID de la cita seleccionada. */
 public class CobrosController {
     @FXML private Button btnRegistrarCobro;
+    @FXML private Button btnGenerarReporte;
     @FXML private TextField txtConcepto;
     @FXML private TextField txtImporte;
     @FXML private DatePicker dpFecha;
@@ -29,6 +34,7 @@ public class CobrosController {
     @FXML private Label lblEstado;
 
     private CobrosService cobrosService;
+    private final ReporteCobrosService reporteCobrosService = new ReporteCobrosService();
     private int citaId;
     private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(new Locale("es", "NI"));
 
@@ -85,6 +91,57 @@ public class CobrosController {
         } catch (RuntimeException ex) {
             mostrarEstado("No se pudieron cargar los cobros: " + ex.getMessage());
         }
+    }
+
+    @FXML
+    private void generarReportePdf() {
+        LocalDate fecha = dpFecha.getValue() == null ? LocalDate.now() : dpFecha.getValue();
+        if (btnGenerarReporte != null) {
+            btnGenerarReporte.setDisable(true);
+        }
+        mostrarEstado("Generando reporte PDF de cobros para " + fecha + "...");
+
+        Task<Path> tarea = new Task<>() {
+            @Override
+            protected Path call() {
+                return reporteCobrosService.generarPdfTemporal(fecha);
+            }
+        };
+        tarea.setOnSucceeded(e -> {
+            if (btnGenerarReporte != null) {
+                btnGenerarReporte.setDisable(false);
+            }
+            Path pdf = tarea.getValue();
+            abrirPdfEnSistema(pdf);
+        });
+        tarea.setOnFailed(e -> {
+            if (btnGenerarReporte != null) {
+                btnGenerarReporte.setDisable(false);
+            }
+            Throwable error = tarea.getException();
+            String detalle = error != null && error.getMessage() != null
+                    ? error.getMessage()
+                    : "No se pudo generar el reporte PDF.";
+            mostrarEstado(detalle);
+        });
+
+        Thread hilo = new Thread(tarea, "clinica-jasper-pdf");
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    private void abrirPdfEnSistema(Path pdf) {
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+            try {
+                Desktop.getDesktop().open(pdf.toFile());
+                mostrarEstado("Reporte PDF generado: " + pdf.toAbsolutePath());
+                return;
+            } catch (IOException ex) {
+                mostrarEstado("PDF generado en: " + pdf.toAbsolutePath() + " (no se pudo abrir automáticamente).");
+                return;
+            }
+        }
+        mostrarEstado("PDF generado en: " + pdf.toAbsolutePath());
     }
 
     private void mostrarEstado(String mensaje) {

@@ -23,9 +23,10 @@
     <Button fx:id="btnRegistrarCobro" text="Registrar cobro" onAction="#registrarCobro"/>
     <Label fx:id="lblEstado" text="" wrapText="true"/>
     <Label text="Cobros del día" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
-    <HBox spacing="8">
+    <HBox spacing="8" alignment="CENTER_LEFT">
         <Label text="Fecha:"/>
         <DatePicker fx:id="dpFecha" onAction="#cargarCobrosDelDia"/>
+        <Button fx:id="btnGenerarReporte" text="Generar reporte PDF" onAction="#generarReportePdf" styleClass="primary-button"/>
     </HBox>
     <TableView fx:id="tablaCobros" VBox.vgrow="ALWAYS">
         <columns>
