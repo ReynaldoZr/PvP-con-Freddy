@@ -158,3 +158,137 @@
     -fx-font-size: 13px;
     -fx-text-fill: #475569;
 }
+
+.api-badge-label {
+    -fx-background-color: rgba(15, 118, 110, 0.10);
+    -fx-border-color: rgba(15, 118, 110, 0.30);
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 5px 10px;
+    -fx-text-fill: #0f766e;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* ======================== MODO OSCURO ======================== */
+
+.dark-theme .content-area {
+    -fx-background-color: #0f172a;
+}
+
+.dark-theme .content-card {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 12, 0.15, 0, 4);
+}
+
+.dark-theme .topbar {
+    -fx-background-color: #0b4f4a;
+}
+
+.dark-theme .sidebar {
+    -fx-background-color: #0a2e2c;
+}
+
+.dark-theme .module-title,
+.dark-theme .title-label {
+    -fx-text-fill: #f1f5f9;
+}
+
+.dark-theme .module-detail,
+.dark-theme .subtitle-label {
+    -fx-text-fill: #94a3b8;
+}
+
+.dark-theme .field-label,
+.dark-theme .label {
+    -fx-text-fill: #e2e8f0;
+}
+
+.dark-theme .api-badge-label {
+    -fx-background-color: rgba(20, 184, 166, 0.14);
+    -fx-border-color: rgba(20, 184, 166, 0.35);
+    -fx-text-fill: #5eead4;
+}
+
+.dark-theme .clinic-field,
+.dark-theme .text-field,
+.dark-theme .text-area,
+.dark-theme .text-area .content,
+.dark-theme .combo-box,
+.dark-theme .date-picker,
+.dark-theme .date-picker .text-field {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+    -fx-text-fill: #f1f5f9;
+    -fx-prompt-text-fill: #64748b;
+}
+
+.dark-theme .combo-box .list-cell {
+    -fx-background-color: #0f172a;
+    -fx-text-fill: #f1f5f9;
+}
+
+.dark-theme .button {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #e2e8f0;
+    -fx-border-color: #334155;
+    -fx-border-radius: 7px;
+    -fx-background-radius: 7px;
+}
+
+.dark-theme .button:hover {
+    -fx-background-color: #334155;
+}
+
+.dark-theme .primary-button,
+.dark-theme .logout-button,
+.dark-theme .menu-button,
+.dark-theme .menu-button-active {
+    -fx-border-color: transparent;
+}
+
+.dark-theme .primary-button {
+    -fx-background-color: #0f766e;
+    -fx-text-fill: #ffffff;
+}
+
+.dark-theme .primary-button:hover {
+    -fx-background-color: #0d9488;
+}
+
+.dark-theme .table-view {
+    -fx-background-color: #1e293b;
+    -fx-border-color: #334155;
+    -fx-table-cell-border-color: #334155;
+}
+
+.dark-theme .table-view .column-header-background,
+.dark-theme .table-view .column-header,
+.dark-theme .table-view .filler {
+    -fx-background-color: #0f172a;
+    -fx-border-color: #334155;
+}
+
+.dark-theme .table-view .column-header .label {
+    -fx-text-fill: #99f6e4;
+    -fx-font-weight: bold;
+}
+
+.dark-theme .table-row-cell {
+    -fx-background-color: #1e293b;
+    -fx-text-fill: #f1f5f9;
+}
+
+.dark-theme .table-row-cell:odd {
+    -fx-background-color: #172033;
+}
+
+.dark-theme .table-row-cell:selected {
+    -fx-background-color: #0f766e;
+    -fx-text-fill: #ffffff;
+}
+
+.dark-theme .table-cell {
+    -fx-text-fill: #e2e8f0;
+}

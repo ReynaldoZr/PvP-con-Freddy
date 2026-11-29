@@ -1,6 +1,7 @@
 package clinica.cobros;
 
 import javafx.collections.FXCollections;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Button;
@@ -11,9 +12,11 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.Locale;
+import java.util.Optional;
 
 /** Recepción abre esta pantalla pasando el ID de la cita seleccionada. */
 public class CobrosController {
@@ -26,11 +29,17 @@ public class CobrosController {
     @FXML private TableColumn<CobroDiarioItem, String> colConcepto;
     @FXML private TableColumn<CobroDiarioItem, BigDecimal> colImporte;
     @FXML private Label lblTotal;
+    @FXML private Label lblTotalUsd;
     @FXML private Label lblEstado;
 
     private CobrosService cobrosService;
+    private final TipoCambioService tipoCambioService = new TipoCambioService();
     private int citaId;
+    private BigDecimal totalActual = BigDecimal.ZERO;
+    private BigDecimal tasaCambioUsd;
+    private boolean consultaTasaIniciada;
     private final NumberFormat formatoMoneda = NumberFormat.getCurrencyInstance(new Locale("es", "NI"));
+    private final NumberFormat formatoUsd = NumberFormat.getCurrencyInstance(Locale.US);
 
     @FXML
     private void initialize() {
@@ -81,10 +90,47 @@ public class CobrosController {
             tablaCobros.setItems(FXCollections.observableArrayList(filas));
             BigDecimal total = filas.stream().map(CobroDiarioItem::getImporte)
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
+            this.totalActual = total;
             lblTotal.setText("Total: " + formatoMoneda.format(total));
+            actualizarEquivalenteUsd();
         } catch (RuntimeException ex) {
             mostrarEstado("No se pudieron cargar los cobros: " + ex.getMessage());
         }
+    }
+
+    private void actualizarEquivalenteUsd() {
+        if (lblTotalUsd == null) return;
+        if (tasaCambioUsd != null) {
+            BigDecimal equivalente = totalActual.divide(tasaCambioUsd, 2, RoundingMode.HALF_UP);
+            lblTotalUsd.setText(String.format(Locale.US,
+                    "Equivalente API: ≈ %s USD (1 USD = C$ %.2f)",
+                    formatoUsd.format(equivalente), tasaCambioUsd));
+            return;
+        }
+        if (consultaTasaIniciada) return;
+        consultaTasaIniciada = true;
+        lblTotalUsd.setText("Equivalente API: consultando tipo de cambio...");
+
+        Task<Optional<BigDecimal>> tarea = new Task<>() {
+            @Override
+            protected Optional<BigDecimal> call() {
+                return tipoCambioService.obtenerTasaUsdANio();
+            }
+        };
+        tarea.setOnSucceeded(e -> {
+            Optional<BigDecimal> resultado = tarea.getValue();
+            if (resultado.isPresent()) {
+                tasaCambioUsd = resultado.get();
+                actualizarEquivalenteUsd();
+            } else {
+                lblTotalUsd.setText("Equivalente USD no disponible (sin conexión a API)");
+            }
+        });
+        tarea.setOnFailed(e -> lblTotalUsd.setText("Equivalente USD no disponible (sin conexión a API)"));
+
+        Thread hilo = new Thread(tarea, "clinica-api-tipo-cambio");
+        hilo.setDaemon(true);
+        hilo.start();
     }
 
     private void mostrarEstado(String mensaje) {
