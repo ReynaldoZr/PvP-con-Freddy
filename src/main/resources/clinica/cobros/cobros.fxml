@@ -36,4 +36,5 @@
         </columns>
     </TableView>
     <Label fx:id="lblTotal" text="Total: C$ 0.00" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+    <Label fx:id="lblTotalUsd" text="Equivalente API: consultando..." styleClass="api-badge-label"/>
 </VBox>

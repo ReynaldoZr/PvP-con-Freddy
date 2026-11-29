@@ -11,7 +11,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="500.0" prefWidth="820.0" stylesheets="@clinica.css"
+<BorderPane fx:id="rootPane" prefHeight="500.0" prefWidth="820.0" stylesheets="@clinica.css"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="clinica.acceso.MenuPrincipalController">
 
@@ -28,6 +28,7 @@
             <Label fx:id="lblUsuario" styleClass="topbar-user" text="Usuario: -"/>
             <Label fx:id="lblRol" styleClass="topbar-role" text="ROL"/>
             <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="btnModoOscuro" onAction="#onAlternarModoOscuro" styleClass="logout-button" text="Modo oscuro"/>
             <Button onAction="#onCerrarSesion" styleClass="logout-button" text="Cerrar sesión"/>
         </HBox>
     </top>
