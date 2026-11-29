@@ -11,6 +11,7 @@
         <javafx.version>21.0.6</javafx.version>
         <hibernate.version>7.4.14.Final</hibernate.version>
         <postgresql.version>42.7.13</postgresql.version>
+        <jasperreports.version>7.0.8</jasperreports.version>
         <junit.version>5.12.1</junit.version>
     </properties>
 
@@ -39,6 +40,23 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
+        </dependency>
+
+        <!-- JasperReports 7.0.8 (compatible con Jaspersoft Studio Community 7.0.8) -->
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports</artifactId>
+            <version>${jasperreports.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports-pdf</artifactId>
+            <version>${jasperreports.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports-jdt</artifactId>
+            <version>${jasperreports.version}</version>
         </dependency>
 
         <!-- JUnit 5 -->
