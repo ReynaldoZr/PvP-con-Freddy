@@ -45,6 +45,7 @@ public class CitaService {
 
     public List<Cita> listarAgenda(LocalDate fecha, Usuario usuarioActual) {
         LocalDate fechaConsulta = fecha != null ? fecha : LocalDate.now();
+        // El rol MEDICO solo ve sus propias citas; RECEPCION ve toda la agenda del día.
         if (usuarioActual != null && usuarioActual.getRol() == Rol.MEDICO && usuarioActual.getId() != null) {
             return dao.listarPorFechaYMedico(fechaConsulta, usuarioActual.getId());
         }
@@ -73,6 +74,7 @@ public class CitaService {
                     "La hora debe corresponder a un bloque fijo en :00 o :30.");
         }
 
+        // Verificación previa para dar un mensaje claro antes de depender de los UNIQUE de PostgreSQL.
         if (dao.existeChoqueMedico(medico.getId(), fecha, hora)) {
             throw new IllegalStateException(
                     "Horario ocupado: el médico " + medico.getNombre()

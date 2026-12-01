@@ -28,6 +28,7 @@ public final class SeguridadClave {
         if (clavePlana == null || clavePlana.isBlank()) {
             throw new IllegalArgumentException("La contraseña no puede estar vacía.");
         }
+        // Salt aleatorio por usuario: dos claves iguales generan hashes distintos en PostgreSQL.
         byte[] salt = new byte[LONGITUD_SALT_BYTES];
         RANDOM.nextBytes(salt);
         byte[] derivado = derivar(clavePlana.toCharArray(), salt);
@@ -49,6 +50,7 @@ public final class SeguridadClave {
             byte[] salt = decoder.decode(partes[1]);
             byte[] esperado = decoder.decode(partes[2]);
             byte[] actual = derivar(clavePlana.toCharArray(), salt);
+            // Comparación en tiempo constante para evitar fugas de información por tiempo de respuesta.
             return MessageDigest.isEqual(actual, esperado);
         } catch (IllegalArgumentException ex) {
             return false;

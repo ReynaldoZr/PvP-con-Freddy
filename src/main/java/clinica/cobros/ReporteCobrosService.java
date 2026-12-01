@@ -77,6 +77,7 @@ public class ReporteCobrosService {
 
         try (EntityManager em = JPAUtil.getEntityManager()) {
             Session session = em.unwrap(Session.class);
+            // Reutiliza la conexión JDBC de Hibernate para no duplicar credenciales en JasperReports.
             session.doWork(connection -> {
                 try (InputStream logoStream = ReporteCobrosService.class.getResourceAsStream(RUTA_LOGO)) {
                     Map<String, Object> parametros = new HashMap<>();

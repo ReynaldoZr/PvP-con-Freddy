@@ -41,6 +41,7 @@ public class ExpedienteController {
     /** Llamar con el ID de la cita abierta y el ID del médico autenticado. */
     public void configurar(int citaId, int usuarioId) {
         this.expedienteService = new ExpedienteService();
+        // Verifica que la cita exista y pertenezca al médico autenticado antes de mostrar datos.
         expedienteService.verificarCita(citaId, usuarioId);
         this.citaId = citaId;
         this.usuarioId = usuarioId;

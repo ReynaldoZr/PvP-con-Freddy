@@ -21,6 +21,7 @@ public final class JPAUtil {
 
     public static synchronized void iniciar() {
         if (emf == null || !emf.isOpen()) {
+            // Lee credenciales del entorno local para no exponerlas en el repositorio.
             String url = exigirVariable("CLINICA_DB_URL");
             String user = exigirVariable("CLINICA_DB_USER");
             String password = exigirVariable("CLINICA_DB_PASSWORD");

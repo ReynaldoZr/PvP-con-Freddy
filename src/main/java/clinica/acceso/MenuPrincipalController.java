@@ -80,6 +80,7 @@ public class MenuPrincipalController {
 
     private void aplicarTema() {
         if (rootPane == null) return;
+        // La clase dark-theme en el contenedor raíz se hereda a todos los módulos cargados en el centro.
         rootPane.getStyleClass().remove("dark-theme");
         if (modoOscuroActivo) {
             rootPane.getStyleClass().add("dark-theme");
@@ -140,6 +141,7 @@ public class MenuPrincipalController {
 
     void abrirModulo(Modulo modulo, Integer citaId) {
         try {
+            // Valida en lógica de negocio que el rol tenga permiso antes de cargar la vista.
             accesoService.exigirPermiso(usuarioActual, modulo);
             marcarBotonActivo(modulo);
             if (modulo == Modulo.PACIENTES) {

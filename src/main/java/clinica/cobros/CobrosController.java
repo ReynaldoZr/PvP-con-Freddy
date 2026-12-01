@@ -58,6 +58,7 @@ public class CobrosController {
     public void configurar(int citaId) {
         this.cobrosService = new CobrosService();
         this.citaId = citaId;
+        // Sin cita seleccionada solo se habilita la consulta diaria y el reporte PDF.
         btnRegistrarCobro.setDisable(citaId <= 0);
         txtConcepto.setDisable(citaId <= 0);
         txtImporte.setDisable(citaId <= 0);
