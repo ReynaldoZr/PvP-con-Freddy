@@ -33,11 +33,11 @@
 
         <HBox spacing="10.0">
             <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="field-label" text="Nombres *"/>
+                <Label fx:id="lblNombres" styleClass="field-label" text="Nombres *"/>
                 <TextField fx:id="txtNombres" promptText="Nombres" styleClass="clinic-field"/>
             </VBox>
             <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="field-label" text="Apellidos *"/>
+                <Label fx:id="lblApellidos" styleClass="field-label" text="Apellidos *"/>
                 <TextField fx:id="txtApellidos" promptText="Apellidos" styleClass="clinic-field"/>
             </VBox>
             <VBox spacing="4.0">

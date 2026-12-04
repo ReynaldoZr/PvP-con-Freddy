@@ -1,5 +1,6 @@
 package clinica.cobros;
 
+import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +20,11 @@ class ReporteCobrosServiceTest {
         assertNotNull(report);
 
         ReporteCobrosService service = new ReporteCobrosService();
-        Path pdf = service.generarPdfTemporal(LocalDate.now());
+        JasperPrint jasperPrint = service.llenarReporte(LocalDate.now());
+        assertNotNull(jasperPrint);
+        assertTrue(!jasperPrint.getPages().isEmpty());
+
+        Path pdf = service.exportarPdfTemporal(jasperPrint, LocalDate.now());
         try {
             assertTrue(Files.exists(pdf));
             assertTrue(Files.size(pdf) > 0);

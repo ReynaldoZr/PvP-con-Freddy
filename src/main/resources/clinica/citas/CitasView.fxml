@@ -25,26 +25,26 @@
 
         <HBox fx:id="filaCampos1" spacing="10.0">
             <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="field-label" text="Paciente *"/>
+                <Label fx:id="lblPaciente" styleClass="field-label" text="Paciente *"/>
                 <ComboBox fx:id="cmbPaciente" maxWidth="Infinity" promptText="Selecciona paciente"/>
             </VBox>
             <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="field-label" text="Médico *"/>
+                <Label fx:id="lblMedico" styleClass="field-label" text="Médico *"/>
                 <ComboBox fx:id="cmbMedico" maxWidth="Infinity" promptText="Selecciona médico"/>
             </VBox>
             <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                <Label styleClass="field-label" text="Consultorio *"/>
+                <Label fx:id="lblConsultorio" styleClass="field-label" text="Consultorio *"/>
                 <ComboBox fx:id="cmbConsultorio" maxWidth="Infinity" promptText="Selecciona consultorio"/>
             </VBox>
         </HBox>
 
         <HBox alignment="BOTTOM_LEFT" spacing="10.0">
             <VBox spacing="4.0">
-                <Label styleClass="field-label" text="Fecha *"/>
+                <Label fx:id="lblFecha" styleClass="field-label" text="Fecha *"/>
                 <DatePicker fx:id="dpFecha" onAction="#onCambiarFecha"/>
             </VBox>
             <VBox fx:id="boxHora" spacing="4.0">
-                <Label styleClass="field-label" text="Bloque (30 min) *"/>
+                <Label fx:id="lblHora" styleClass="field-label" text="Bloque (30 min) *"/>
                 <ComboBox fx:id="cmbHora" prefWidth="120.0" promptText="Hora"/>
             </VBox>
             <Button fx:id="btnAgendar" onAction="#onAgendar" styleClass="primary-button" text="Agendar cita"/>

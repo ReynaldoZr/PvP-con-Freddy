@@ -67,14 +67,13 @@ public class ReporteCobrosService {
     }
 
     /**
-     * Llena el reporte con la conexión PostgreSQL administrada por Hibernate y lo exporta a PDF.
+     * Llena el reporte con la conexión PostgreSQL administrada por Hibernate y devuelve el JasperPrint.
      */
-    public void generarPdf(LocalDate fecha, Path destino) {
+    public JasperPrint llenarReporte(LocalDate fecha) {
         Objects.requireNonNull(fecha, "La fecha del reporte es obligatoria.");
-        Objects.requireNonNull(destino, "La ruta de destino es obligatoria.");
-
         JasperReport jasperReport = obtenerReporteCompilado();
 
+        final JasperPrint[] resultado = new JasperPrint[1];
         try (EntityManager em = JPAUtil.getEntityManager()) {
             Session session = em.unwrap(Session.class);
             // Reutiliza la conexión JDBC de Hibernate para no duplicar credenciales en JasperReports.
@@ -85,12 +84,42 @@ public class ReporteCobrosService {
                     if (logoStream != null) {
                         parametros.put("logo", logoStream);
                     }
-                    JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parametros, connection);
-                    JasperExportManager.exportReportToPdfFile(jasperPrint, destino.toAbsolutePath().toString());
+                    resultado[0] = JasperFillManager.fillReport(jasperReport, parametros, connection);
                 } catch (IOException | JRException ex) {
-                    throw new IllegalStateException("No se pudo generar el PDF de cobros: " + ex.getMessage(), ex);
+                    throw new IllegalStateException("No se pudo llenar el reporte de cobros: " + ex.getMessage(), ex);
                 }
             });
+        }
+        return resultado[0];
+    }
+
+    /**
+     * Exporta un JasperPrint ya generado a un archivo PDF temporal.
+     */
+    public Path exportarPdfTemporal(JasperPrint jasperPrint, LocalDate fecha) {
+        Objects.requireNonNull(jasperPrint, "El reporte es obligatorio.");
+        Objects.requireNonNull(fecha, "La fecha del reporte es obligatoria.");
+        try {
+            Path destino = Files.createTempFile("cobros_del_dia_" + fecha + "_", ".pdf");
+            JasperExportManager.exportReportToPdfFile(jasperPrint, destino.toAbsolutePath().toString());
+            return destino;
+        } catch (IOException | JRException ex) {
+            throw new IllegalStateException("No se pudo generar el PDF de cobros: " + ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * Llena el reporte con la conexión PostgreSQL administrada por Hibernate y lo exporta a PDF.
+     */
+    public void generarPdf(LocalDate fecha, Path destino) {
+        Objects.requireNonNull(fecha, "La fecha del reporte es obligatoria.");
+        Objects.requireNonNull(destino, "La ruta de destino es obligatoria.");
+
+        JasperPrint jasperPrint = llenarReporte(fecha);
+        try {
+            JasperExportManager.exportReportToPdfFile(jasperPrint, destino.toAbsolutePath().toString());
+        } catch (JRException ex) {
+            throw new IllegalStateException("No se pudo generar el PDF de cobros: " + ex.getMessage(), ex);
         }
     }
 }
