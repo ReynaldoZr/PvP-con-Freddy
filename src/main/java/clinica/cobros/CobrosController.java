@@ -10,6 +10,8 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Window;
+import net.sf.jasperreports.engine.JasperPrint;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -110,20 +112,63 @@ public class CobrosController {
         if (btnGenerarReporte != null) {
             btnGenerarReporte.setDisable(true);
         }
+        mostrarEstado("Cargando vista previa del reporte para " + fecha + "...");
+
+        Task<JasperPrint> tareaPreview = new Task<>() {
+            @Override
+            protected JasperPrint call() {
+                return reporteCobrosService.llenarReporte(fecha);
+            }
+        };
+        tareaPreview.setOnSucceeded(e -> {
+            if (btnGenerarReporte != null) {
+                btnGenerarReporte.setDisable(false);
+            }
+            JasperPrint jasperPrint = tareaPreview.getValue();
+            Window owner = btnGenerarReporte != null && btnGenerarReporte.getScene() != null
+                    ? btnGenerarReporte.getScene().getWindow()
+                    : null;
+            mostrarEstado("Vista previa lista para " + fecha + ".");
+            ReportePreviewDialog.mostrar(
+                    owner,
+                    "Vista previa — Cobros del día (" + fecha + ")",
+                    jasperPrint,
+                    () -> exportarYAbrirPdf(jasperPrint, fecha)
+            );
+        });
+        tareaPreview.setOnFailed(e -> {
+            if (btnGenerarReporte != null) {
+                btnGenerarReporte.setDisable(false);
+            }
+            Throwable error = tareaPreview.getException();
+            String detalle = error != null && error.getMessage() != null
+                    ? error.getMessage()
+                    : "No se pudo cargar la vista previa del reporte.";
+            mostrarEstado(detalle);
+        });
+
+        Thread hilo = new Thread(tareaPreview, "clinica-jasper-preview");
+        hilo.setDaemon(true);
+        hilo.start();
+    }
+
+    private void exportarYAbrirPdf(JasperPrint jasperPrint, LocalDate fecha) {
+        if (btnGenerarReporte != null) {
+            btnGenerarReporte.setDisable(true);
+        }
         mostrarEstado("Generando reporte PDF de cobros para " + fecha + "...");
 
         Task<Path> tarea = new Task<>() {
             @Override
             protected Path call() {
-                return reporteCobrosService.generarPdfTemporal(fecha);
+                return reporteCobrosService.exportarPdfTemporal(jasperPrint, fecha);
             }
         };
         tarea.setOnSucceeded(e -> {
             if (btnGenerarReporte != null) {
                 btnGenerarReporte.setDisable(false);
             }
-            Path pdf = tarea.getValue();
-            abrirPdfEnSistema(pdf);
+            abrirPdfEnSistema(tarea.getValue());
         });
         tarea.setOnFailed(e -> {
             if (btnGenerarReporte != null) {

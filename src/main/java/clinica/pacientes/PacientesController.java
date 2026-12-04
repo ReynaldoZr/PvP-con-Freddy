@@ -1,5 +1,6 @@
 package clinica.pacientes;
 
+import clinica.acceso.EtiquetaObligatoria;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -22,6 +23,12 @@ public class PacientesController {
 
     @FXML
     private TextField txtBuscar;
+
+    @FXML
+    private Label lblNombres;
+
+    @FXML
+    private Label lblApellidos;
 
     @FXML
     private TextField txtNombres;
@@ -76,6 +83,9 @@ public class PacientesController {
         tblPacientes.setItems(pacientes);
         tblPacientes.getSelectionModel().selectedItemProperty().addListener(
                 (obs, anterior, actual) -> cargarEnFormulario(actual));
+
+        EtiquetaObligatoria.vincular(lblNombres, "Nombres", txtNombres);
+        EtiquetaObligatoria.vincular(lblApellidos, "Apellidos", txtApellidos);
 
         cargarPacientes("");
     }

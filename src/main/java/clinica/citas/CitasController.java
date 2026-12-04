@@ -1,5 +1,6 @@
 package clinica.citas;
 
+import clinica.acceso.EtiquetaObligatoria;
 import clinica.acceso.Rol;
 import clinica.acceso.Usuario;
 import clinica.pacientes.Paciente;
@@ -39,6 +40,21 @@ public class CitasController {
 
     @FXML
     private VBox boxHora;
+
+    @FXML
+    private Label lblPaciente;
+
+    @FXML
+    private Label lblMedico;
+
+    @FXML
+    private Label lblConsultorio;
+
+    @FXML
+    private Label lblFecha;
+
+    @FXML
+    private Label lblHora;
 
     @FXML
     private ComboBox<Paciente> cmbPaciente;
@@ -109,6 +125,12 @@ public class CitasController {
         tblCitas.setItems(citas);
         cmbHora.setItems(FXCollections.observableArrayList(CitaService.bloquesDeMediaHora()));
         dpFecha.setValue(LocalDate.now());
+
+        EtiquetaObligatoria.vincular(lblPaciente, "Paciente", cmbPaciente);
+        EtiquetaObligatoria.vincular(lblMedico, "Médico", cmbMedico);
+        EtiquetaObligatoria.vincular(lblConsultorio, "Consultorio", cmbConsultorio);
+        EtiquetaObligatoria.vincular(lblFecha, "Fecha", dpFecha);
+        EtiquetaObligatoria.vincular(lblHora, "Bloque (30 min)", cmbHora);
     }
 
     public void configurarContexto(Usuario usuario,
